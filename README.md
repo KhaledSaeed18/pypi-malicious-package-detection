@@ -1,12 +1,105 @@
 # Detecting malicious PyPI packages from upload metadata
 
-A data mining project on one question: can a new Python package be recognised as malicious at the moment it is uploaded to PyPI, using only the metadata of the upload?
+[![Open the study in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/KhaledSaeed18/pypi-malicious-package-detection/blob/main/notebooks/02_detection_study.ipynb)
+[![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
+[![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-lightgrey.svg)](data/LICENSE.md)
+![Python 3.13](https://img.shields.io/badge/python-3.13-blue.svg)
 
-The repository holds the whole project: the dataset, the notebook that builds it, and the notebooks and code of the detection study.
+**How much of a malware detector's score comes from the detector, and how much from the way it was tested?**
 
-## The study
+This repository holds a labelled dataset of 332,642 PyPI releases (2023 to 2026) and a reproducible study on it. The study trains standard classifiers on the metadata of an upload and measures how far three common evaluation shortcuts raise the reported score.
 
-Attackers publish fake packages on PyPI, the site that `pip install` downloads from. Published detectors often report near-perfect scores. Part of that comes from how they are tested, not from the detector. This project trains standard classifiers on upload metadata and measures how much three common testing shortcuts raise the score:
+## Contents
+
+- [Key results](#key-results)
+- [What is in the repository](#what-is-in-the-repository)
+- [Run the study](#run-the-study)
+- [The study in short](#the-study-in-short)
+- [The dataset](#the-dataset)
+- [Limitations](#limitations)
+- [Responsible use](#responsible-use)
+- [Sources and licences](#sources-and-licences)
+- [How to cite](#how-to-cite)
+- [Questions and contributions](#questions-and-contributions)
+
+## Key results
+
+A detector that sees only upload metadata was trained on 2023 and 2024 and tested once on the 21 months that followed (January 2025 to September 2026). With this careful design, gradient-boosted trees reach a ROC-AUC of **0.904** (95% interval 0.892 to 0.915). Each shortcut was then applied on its own:
+
+| Evaluation shortcut | Score with the shortcut | Careful design | Difference (95% interval) | Finding |
+|---|---|---|---|---|
+| Random split in place of a split by time | 0.985 | 0.904 | +0.082 (0.070 to 0.094) | The score is inflated |
+| Popular packages as the safe class | 0.944 | 0.904 | +0.040 (0.024 to 0.055) | The score is inflated |
+| Tuning with shuffled folds | 0.895 | 0.904 | -0.009 (-0.013 to -0.005) | The test score does not change, but the validation score promised 0.993 |
+
+![Difference in ROC-AUC between each shortcut and the careful design](figures/research_questions.png)
+
+The first two results hold with and without the mass upload of February 2023, which is more than half of all malicious packages in the data.
+
+What the careful result means in use:
+
+| Operating point | Malware caught | False alarms per week | Alerts that are real |
+|---|---|---|---|
+| 1% of ordinary packages flagged | 33% | 37 | about 1 in 5 |
+| 0.1% of ordinary packages flagged | 16% | 4 | about 1 in 2 |
+| 20 alerts a week in total | 23% | 14 | about 1 in 3 |
+
+The three classifiers on the test period:
+
+| Model | ROC-AUC | Malware caught at 1% false alarms |
+|---|---|---|
+| Gradient-boosted trees | 0.904 | 33% |
+| Logistic regression | 0.884 | 20% |
+| Decision tree | 0.803 | 13% |
+| Best single rule (baseline) | 0.588 | 0% |
+
+![ROC curves of the three models on the test period](figures/roc_curves.png)
+
+In short: upload metadata gives a useful order for human review and is far from a gate. When a paper reports a near-perfect detector, the split and the choice of safe packages deserve a close look. They moved the score more than the choice of algorithm did here.
+
+All numbers come from the dataset snapshot of 13 December 2026 and are produced by `notebooks/02_detection_study.ipynb`.
+
+## What is in the repository
+
+| Path | Content |
+|---|---|
+| `notebooks/02_detection_study.ipynb` | The study, from the problem to the conclusions, with all outputs |
+| `notebooks/01_build_dataset.ipynb` | Builds the dataset from the public sources |
+| `data/pypi_malware_dataset.parquet` | The dataset: 332,642 releases, 55 columns, 17 MB |
+| `data/labels.parquet` | The 12,155 OpenSSF reports for PyPI that the labels come from |
+| `data/build_info.json` | Build date, source versions, query size and row counts |
+| `DATASET.md` | Every column explained, plus the known limits of the data |
+| `figures/` | The two result figures shown above |
+| `requirements.txt` | Package versions the study was last run with |
+
+The study notebook has seven parts: introduction, dataset, preprocessing, algorithms, evaluation and comparison, ethical considerations, and conclusions.
+
+## Run the study
+
+**In the browser.** Open the notebook with the Colab badge at the top and choose "Run all". It downloads the dataset from this repository and needs no account or key beyond a Google login for Colab.
+
+**On your own machine.**
+
+```bash
+git clone https://github.com/KhaledSaeed18/pypi-malicious-package-detection.git
+cd pypi-malicious-package-detection
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+jupyter notebook notebooks/02_detection_study.ipynb
+```
+
+Notes:
+
+- A full run takes about 15 minutes on a laptop. The slowest part is the repeated tuning in section 5.5.
+- The notebook reads the dataset from the raw GitHub link. To work offline, point `DATA_URL` in section 2.3 to `data/pypi_malware_dataset.parquet`.
+- The first cell of section 2.3 stops if the file is not the snapshot the notebook was written for.
+- The notebook was last run with Python 3.13 and the versions in `requirements.txt`. It also handles older scikit-learn versions, where the penalty of logistic regression has a different name.
+
+## The study in short
+
+**The question.** Attackers publish fake packages on PyPI, the site that `pip install` downloads from. Published detectors often report near-perfect scores. Part of that can come from the test and not from the detector.
+
+**The design.**
 
 | Choice | Shortcut | Careful version |
 |---|---|---|
@@ -14,23 +107,17 @@ Attackers publish fake packages on PyPI, the site that `pip install` downloads f
 | Safe class | Popular packages | A random sample of ordinary packages from the same period |
 | Validation used for tuning | Shuffled folds | Time-ordered validation |
 
-The classifiers are a decision tree, logistic regression and gradient-boosted trees. The unit of analysis is the first release of each project.
-
-## Project status
-
-| Part | Where | State |
-|---|---|---|
-| Dataset | `data/` | Available |
-| Dataset build | `notebooks/01_build_dataset.ipynb` | Available |
-| Detection study: introduction, dataset, preprocessing and models | `notebooks/02_detection_study.ipynb` | Available |
-| Detection study: evaluation and comparison | `notebooks/02_detection_study.ipynb` | Available |
-| Detection study: ethical considerations and conclusions | `notebooks/02_detection_study.ipynb` | Available |
-
-The dataset holds metadata only. It contains no package code, no archives and no malware samples.
+- **Unit.** The first release of each project, because a detector has to judge a new name the first time it appears.
+- **Features.** 34 features from the upload metadata: sizes and counts, which fields are filled in, the package type and upload tool, declared dependencies and classifiers, and simple properties of the name and version.
+- **Models.** A decision tree, logistic regression and gradient-boosted trees, with two baselines. All preparation steps sit inside scikit-learn pipelines and are fitted on training rows only.
+- **Tuning.** Grid search on three time-ordered validation steps inside the training years.
+- **Decision rule, fixed before the final run.** A difference counts when the whole 95% interval lies above 0.02 in ROC-AUC.
+- **Intervals.** A bootstrap that draws whole attack campaigns together, so that near-identical uploads are not treated as independent.
+- **The test period was scored once.** The evaluation code was finished on a mock test inside the training years and then run on the real test period.
 
 ## The dataset
 
-Each row is one package release. The features are what PyPI records when a release is uploaded: name, version, summary, license, links, dependencies, upload tool and similar fields. The label says whether the release was reported as malicious in the [OpenSSF malicious-packages](https://github.com/ossf/malicious-packages) repository.
+Each row is one package release. The features are what PyPI records when a release is uploaded: name, version, summary, licence, links, dependencies, upload tool and similar fields. The label says whether the release was reported as malicious in the [OpenSSF malicious-packages](https://github.com/ossf/malicious-packages) repository. The dataset holds metadata only: no package code, no archives and no malware samples.
 
 ### Quick start
 
@@ -48,17 +135,6 @@ print(len(malicious), len(ordinary))  # 11389 23932
 ```
 
 Reading the file needs `pandas` and `pyarrow`.
-
-### Files
-
-| File | Content |
-|---|---|
-| `data/pypi_malware_dataset.parquet` | The dataset: 332,642 releases, 55 columns, 17 MB |
-| `data/labels.parquet` | The 12,155 OpenSSF reports for PyPI that the labels come from |
-| `data/build_info.json` | Build date, source versions, query size and row counts |
-| `notebooks/01_build_dataset.ipynb` | The notebook that builds the dataset from the public sources |
-| `notebooks/02_detection_study.ipynb` | The study notebook. It loads the dataset from this repository and runs without any account |
-| `DATASET.md` | Every column explained, plus known limits of the data |
 
 Snapshot: built on 13 December 2026 from OpenSSF commit `0cdbe5cf`.
 
@@ -87,7 +163,7 @@ The flag columns tell the groups apart. A row belongs to one group, except for 1
 These points come from measurements on this dataset. Details are in [DATASET.md](DATASET.md).
 
 1. **Compare first releases with first releases.** About two thirds of malicious releases are the first release of their project, against 8% of ordinary releases. If all releases are mixed, a model can score well just by counting earlier releases. Filter on `n_prior_releases == 0`.
-2. **Split by upload time, not at random.** Attacks come in waves of near-identical uploads. A random split puts copies of one wave on both sides. Train on older uploads and test on newer ones, using `release_time`.
+2. **Split by upload time, not at random.** A random split raised the score by 0.08 in our study. Train on older uploads and test on newer ones, using `release_time`.
 3. **Use the random sample as the safe class.** Popular packages are much easier to tell apart from malware than ordinary new packages are.
 4. **Weight the ordinary class.** The random sample is 4% of projects, so each ordinary release stands for 25 when rates such as precision are computed.
 5. **Mind February 2023.** One mass upload in that month holds 55% of all malicious first releases.
@@ -100,15 +176,35 @@ These points come from measurements on this dataset. Details are in [DATASET.md]
 
 ### Privacy
 
-Author names, maintainer names and email addresses are not in the dataset. Only the domain of the author email is kept, for example `gmail.com`. Email addresses inside free text are masked, license texts are cut before the copyright line, and project links are reduced to their label and host.
+Author names, maintainer names and email addresses are not in the dataset. Only the domain of the author email is kept, for example `gmail.com`. Email addresses inside free text are masked, licence texts are cut before the copyright line, and project links are reduced to their label and host.
+
+The dataset is not anonymous. Package names are kept, a rare email domain can point to its owner, and a few free-text fields may still contain a name. If you find personal data that should not be there, please open an issue and it will be removed.
 
 ### Rebuilding the dataset
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/KhaledSaeed18/pypi-malicious-package-detection/blob/main/notebooks/01_build_dataset.ipynb)
+[![Open the build notebook in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/KhaledSaeed18/pypi-malicious-package-detection/blob/main/notebooks/01_build_dataset.ipynb)
 
 Open `notebooks/01_build_dataset.ipynb` in Google Colab, set `PROJECT_ID` to your own Google Cloud project and run all cells. One build reads about 192 GB from BigQuery, which is inside the free allowance of 1 TB per month. The notebook prints the size before it runs the query and stops if the size is above a limit you set.
 
 A rebuild at a later date gives more reports and therefore slightly different labels.
+
+## Limitations
+
+The study notebook discusses these in its sections 6 and 7.
+
+- **Labels are reports.** A package is malicious when someone reported it. A few reporters write most reports, and they differ between the training years and the test period. Unreported malware counts as ordinary.
+- **Metadata only.** The detector never sees the code. It misses two of three malicious packages at 1% false alarms.
+- **Easy to evade.** When the metadata fields of a caught package are filled in like those of a typical ordinary package, the detector no longer catches it.
+- **Time.** The two newest months score lower (0.830) while their labels are still incomplete, and the false alarm rate at a fixed threshold moves over time.
+- **Pilot runs.** Early runs with rough features used the test years before the design was fixed. The study states which results they informed.
+- **Scope.** One registry, one source of labels, first releases only. Attacks that arrive as an update of an existing project are not covered.
+
+## Responsible use
+
+- The project is meant for defensive research and teaching.
+- A score from this detector is a reason for a person to look, and nothing more. Most alerts point at ordinary packages, so it must not be used to block or accuse anyone automatically.
+- Package names in the malicious group come from public reports. Do not install any package named in this dataset.
+- To report a suspicious package, use the report function on its PyPI project page. PyPI administrators review the reports.
 
 ## Sources and licences
 
@@ -118,8 +214,22 @@ A rebuild at a later date gives more reports and therefore slightly different la
 | Labels | [OpenSSF malicious-packages](https://github.com/ossf/malicious-packages), folder `osv/malicious/pypi` | Apache-2.0 |
 | Popular project list | [hugovk/top-pypi-packages](https://hugovk.github.io/top-pypi-packages/) | See the source |
 
-The code in this repository is under the MIT licence (`LICENSE`). The dataset files in `data/` are under CC BY 4.0 (`data/LICENSE.md`). If you use the dataset or the code, please credit this repository and the two sources above.
+The code in this repository is under the MIT licence (`LICENSE`). The dataset files in `data/` are under CC BY 4.0 (`data/LICENSE.md`). The references of the study are listed at the end of the study notebook.
 
-## Responsible use
+## How to cite
 
-The project is meant for defensive research and teaching. Package names in the malicious group are public reports, and most of those packages were removed from PyPI long ago. Do not install any package named in this dataset.
+If you use the dataset or the code, please credit this repository and the two data sources above.
+
+```bibtex
+@misc{pypi_malicious_package_detection,
+  title        = {Detecting malicious PyPI packages from upload metadata: dataset and evaluation study},
+  author       = {KhaledSaeed18},
+  year         = {2026},
+  howpublished = {\url{https://github.com/KhaledSaeed18/pypi-malicious-package-detection}},
+  note         = {Dataset snapshot of 13 December 2026}
+}
+```
+
+## Questions and contributions
+
+Questions, corrections and reports of errors in the data are welcome as [issues](https://github.com/KhaledSaeed18/pypi-malicious-package-detection/issues). When reporting a problem with a result, please include the snapshot date from `data/build_info.json`.
