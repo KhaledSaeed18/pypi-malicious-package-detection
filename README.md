@@ -24,7 +24,7 @@ The classifiers are a decision tree, logistic regression and gradient-boosted tr
 | Dataset build | `notebooks/01_build_dataset.ipynb` | Available |
 | Detection study: introduction, dataset, preprocessing and models | `notebooks/02_detection_study.ipynb` | Available |
 | Detection study: evaluation and comparison | `notebooks/02_detection_study.ipynb` | Available |
-| Detection study: discussion and conclusion | `notebooks/02_detection_study.ipynb` | In progress |
+| Detection study: ethical considerations and conclusions | `notebooks/02_detection_study.ipynb` | Available |
 
 The dataset holds metadata only. It contains no package code, no archives and no malware samples.
 
