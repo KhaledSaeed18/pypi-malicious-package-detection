@@ -22,7 +22,8 @@ The classifiers are a decision tree, logistic regression and gradient-boosted tr
 |---|---|---|
 | Dataset | `data/` | Available |
 | Dataset build | `notebooks/01_build_dataset.ipynb` | Available |
-| Detection study: exploration, preprocessing, models, evaluation | `notebooks/` | In progress |
+| Detection study: introduction and dataset | `notebooks/02_detection_study.ipynb` | Available |
+| Detection study: preprocessing, models, evaluation | `notebooks/02_detection_study.ipynb` | In progress |
 
 The dataset holds metadata only. It contains no package code, no archives and no malware samples.
 
@@ -55,6 +56,7 @@ Reading the file needs `pandas` and `pyarrow`.
 | `data/labels.parquet` | The 12,155 OpenSSF reports for PyPI that the labels come from |
 | `data/build_info.json` | Build date, source versions, query size and row counts |
 | `notebooks/01_build_dataset.ipynb` | The notebook that builds the dataset from the public sources |
+| `notebooks/02_detection_study.ipynb` | The study notebook. It loads the dataset from this repository and runs without any account |
 | `DATASET.md` | Every column explained, plus known limits of the data |
 
 Snapshot: built on 13 December 2026 from OpenSSF commit `0cdbe5cf`.
