@@ -1,17 +1,41 @@
-# PyPI malicious package metadata
+# Detecting malicious PyPI packages from upload metadata
 
-A labelled dataset of PyPI upload metadata for research on detecting malicious Python packages, with the notebook that builds it.
+A data mining project on one question: can a new Python package be recognised as malicious at the moment it is uploaded to PyPI, using only the metadata of the upload?
 
-Each row is one package release. The features are what PyPI records when a release is uploaded: name, version, summary, license, links, dependencies, upload tool and similar fields. The label says whether the release was reported as malicious in the [OpenSSF malicious-packages](https://github.com/ossf/malicious-packages) repository.
+The repository holds the whole project: the dataset, the notebook that builds it, and the notebooks and code of the detection study.
+
+## The study
+
+Attackers publish fake packages on PyPI, the site that `pip install` downloads from. Published detectors often report near-perfect scores. Part of that comes from how they are tested, not from the detector. This project trains standard classifiers on upload metadata and measures how much three common testing shortcuts raise the score:
+
+| Choice | Shortcut | Careful version |
+|---|---|---|
+| Train and test split | Random | By upload time: train on older uploads, test on newer ones |
+| Safe class | Popular packages | A random sample of ordinary packages from the same period |
+| Validation used for tuning | Shuffled folds | Time-ordered validation |
+
+The classifiers are a decision tree, logistic regression and gradient-boosted trees. The unit of analysis is the first release of each project.
+
+## Project status
+
+| Part | Where | State |
+|---|---|---|
+| Dataset | `data/` | Available |
+| Dataset build | `notebooks/01_build_dataset.ipynb` | Available |
+| Detection study: exploration, preprocessing, models, evaluation | `notebooks/` | In progress |
 
 The dataset holds metadata only. It contains no package code, no archives and no malware samples.
 
-## Quick start
+## The dataset
+
+Each row is one package release. The features are what PyPI records when a release is uploaded: name, version, summary, license, links, dependencies, upload tool and similar fields. The label says whether the release was reported as malicious in the [OpenSSF malicious-packages](https://github.com/ossf/malicious-packages) repository.
+
+### Quick start
 
 ```python
 import pandas as pd
 
-url = "https://raw.githubusercontent.com/KhaledSaeed18/pypi-malicious-package-metadata/main/data/pypi_malware_dataset.parquet"
+url = "https://raw.githubusercontent.com/KhaledSaeed18/pypi-malicious-package-detection/main/data/pypi_malware_dataset.parquet"
 df = pd.read_parquet(url)
 
 # First release of each project, uploaded inside the study period
@@ -23,19 +47,19 @@ print(len(malicious), len(ordinary))  # 11389 23932
 
 Reading the file needs `pandas` and `pyarrow`.
 
-## What is inside
+### Files
 
 | File | Content |
 |---|---|
 | `data/pypi_malware_dataset.parquet` | The dataset: 332,642 releases, 55 columns, 17 MB |
 | `data/labels.parquet` | The 12,155 OpenSSF reports for PyPI that the labels come from |
 | `data/build_info.json` | Build date, source versions, query size and row counts |
-| `notebooks/build_dataset.ipynb` | The notebook that builds everything from the public sources |
+| `notebooks/01_build_dataset.ipynb` | The notebook that builds the dataset from the public sources |
 | `DATASET.md` | Every column explained, plus known limits of the data |
 
 Snapshot: built on 13 December 2026 from OpenSSF commit `0cdbe5cf`.
 
-## The four groups of rows
+### The four groups of rows
 
 The flag columns tell the groups apart. A row belongs to one group, except for 120 releases that are in both the random sample and the popular set.
 
@@ -51,11 +75,11 @@ The flag columns tell the groups apart. A row belongs to one group, except for 1
 - **Popular.** The latest release of the most downloaded projects. Many earlier studies used popular packages as the safe class. This group is here so that choice can be reproduced and compared.
 - **Other releases of reported projects.** Releases of a reported project that the report does not cover, for example the clean versions of a project that was taken over later. They are neither malicious nor safe and should be left out of both classes.
 
-## Label coverage
+### Label coverage
 
 12,077 of the 12,155 packages reported for PyPI were found in the metadata table (99.4%). PyPI removes malicious packages, but the BigQuery table keeps the upload record, so the metadata of removed packages is still available.
 
-## Recommended use
+### Recommended use
 
 These points come from measurements on this dataset. Details are in [DATASET.md](DATASET.md).
 
@@ -67,17 +91,19 @@ These points come from measurements on this dataset. Details are in [DATASET.md]
 6. **Leave recent uploads time to be reported.** Most reports arrive within two weeks of the upload, but some take months. Labels for the last weeks before the snapshot are incomplete.
 7. **Report results with and without security tests.** Packages uploaded for penetration tests and dependency confusion research are counted as malicious by the label source. The column `pentest_wording` marks them.
 
-## What the label means
+### What the label means
 
 `is_malicious` means "reported to the OpenSSF malicious-packages repository by the snapshot date". It does not mean the package was proven malicious, and an ordinary package is not proven safe. See the limits listed in [DATASET.md](DATASET.md).
 
-## Privacy
+### Privacy
 
 Author names, maintainer names and email addresses are not in the dataset. Only the domain of the author email is kept, for example `gmail.com`. Email addresses inside free text are masked, license texts are cut before the copyright line, and project links are reduced to their label and host.
 
-## Rebuilding the dataset
+### Rebuilding the dataset
 
-Open `notebooks/build_dataset.ipynb` in Google Colab, set `PROJECT_ID` to your own Google Cloud project and run all cells. One build reads about 192 GB from BigQuery, which is inside the free allowance of 1 TB per month. The notebook prints the size before it runs the query and stops if the size is above a limit you set.
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/KhaledSaeed18/pypi-malicious-package-detection/blob/main/notebooks/01_build_dataset.ipynb)
+
+Open `notebooks/01_build_dataset.ipynb` in Google Colab, set `PROJECT_ID` to your own Google Cloud project and run all cells. One build reads about 192 GB from BigQuery, which is inside the free allowance of 1 TB per month. The notebook prints the size before it runs the query and stops if the size is above a limit you set.
 
 A rebuild at a later date gives more reports and therefore slightly different labels.
 
@@ -89,8 +115,8 @@ A rebuild at a later date gives more reports and therefore slightly different la
 | Labels | [OpenSSF malicious-packages](https://github.com/ossf/malicious-packages), folder `osv/malicious/pypi` | Apache-2.0 |
 | Popular project list | [hugovk/top-pypi-packages](https://hugovk.github.io/top-pypi-packages/) | See the source |
 
-The code in this repository is under the MIT licence (`LICENSE`). The dataset files in `data/` are under CC BY 4.0 (`data/LICENSE.md`). If you use the dataset, please credit this repository and the two sources above.
+The code in this repository is under the MIT licence (`LICENSE`). The dataset files in `data/` are under CC BY 4.0 (`data/LICENSE.md`). If you use the dataset or the code, please credit this repository and the two sources above.
 
 ## Responsible use
 
-The dataset is meant for defensive research and teaching. Package names in the malicious group are public reports, and most of those packages were removed from PyPI long ago. Do not install any package named in this dataset.
+The project is meant for defensive research and teaching. Package names in the malicious group are public reports, and most of those packages were removed from PyPI long ago. Do not install any package named in this dataset.
