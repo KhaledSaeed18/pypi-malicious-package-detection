@@ -1,0 +1,41 @@
+name: Problem in the data
+description: A wrong label, a wrong value, or a column that does not match its description.
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not paste personal data here. For that, use the Security tab of the repository.
+  - type: input
+    id: snapshot
+    attributes:
+      label: Snapshot date
+      description: The build date from data/build_info.json.
+      placeholder: "2026-12-13"
+    validations:
+      required: true
+  - type: input
+    id: rows
+    attributes:
+      label: Package and version
+      description: The values of the columns pkg and version, or a filter that selects the rows.
+    validations:
+      required: true
+  - type: input
+    id: column
+    attributes:
+      label: Column
+    validations:
+      required: false
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: How can it be checked?
+      description: For example a link to the public report or to the PyPI page.
+    validations:
+      required: false

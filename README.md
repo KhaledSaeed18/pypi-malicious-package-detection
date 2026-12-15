@@ -71,6 +71,7 @@ All numbers come from the dataset snapshot of 13 December 2026 and are produced 
 | `DATASET.md` | Every column explained, plus the known limits of the data |
 | `figures/` | The two result figures shown above |
 | `requirements.txt` | Package versions the study was last run with |
+| `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` | How to take part and how to report a problem |
 
 The study notebook has seven parts: introduction, dataset, preprocessing, algorithms, evaluation and comparison, ethical considerations, and conclusions.
 
@@ -178,7 +179,7 @@ These points come from measurements on this dataset. Details are in [DATASET.md]
 
 Author names, maintainer names and email addresses are not in the dataset. Only the domain of the author email is kept, for example `gmail.com`. Email addresses inside free text are masked, licence texts are cut before the copyright line, and project links are reduced to their label and host.
 
-The dataset is not anonymous. Package names are kept, a rare email domain can point to its owner, and a few free-text fields may still contain a name. If you find personal data that should not be there, please open an issue and it will be removed.
+The dataset is not anonymous. Package names are kept, a rare email domain can point to its owner, and a few free-text fields may still contain a name. If you find personal data that should not be there, please report it privately as described in [SECURITY.md](SECURITY.md), and it will be removed.
 
 ### Rebuilding the dataset
 
@@ -232,4 +233,8 @@ If you use the dataset or the code, please credit this repository and the two da
 
 ## Questions and contributions
 
-Questions, corrections and reports of errors in the data are welcome as [issues](https://github.com/KhaledSaeed18/pypi-malicious-package-detection/issues). When reporting a problem with a result, please include the snapshot date from `data/build_info.json`.
+Questions, corrections and reports of errors in the data are welcome as [issues](https://github.com/KhaledSaeed18/pypi-malicious-package-detection/issues/new/choose).
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): what fits, how to report it, and the rules for content.
+- [SECURITY.md](SECURITY.md): how to report personal data privately, and where to report a suspicious package.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): how we expect everyone to behave.

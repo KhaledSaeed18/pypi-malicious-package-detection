@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Personal data in the dataset
+    url: https://github.com/KhaledSaeed18/pypi-malicious-package-detection/security
+    about: Please report personal data privately through the Security tab, not in a public issue.
+  - name: A suspicious package on PyPI
+    url: https://pypi.org/security/
+    about: This repository cannot act on packages. Report a suspected malicious package to PyPI.

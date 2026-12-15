@@ -1,0 +1,50 @@
+name: Problem with a result or a run
+description: A number you cannot reproduce, or a notebook cell that fails.
+labels: ["study"]
+body:
+  - type: dropdown
+    id: notebook
+    attributes:
+      label: Notebook
+      options:
+        - 02_detection_study.ipynb
+        - 01_build_dataset.ipynb
+    validations:
+      required: true
+  - type: input
+    id: section
+    attributes:
+      label: Section
+      placeholder: "5.5"
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did you run it?
+      options:
+        - Google Colab
+        - My own machine
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions of Python and scikit-learn
+      placeholder: "Python 3.13, scikit-learn 1.10"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What the notebook in the repository shows
+    validations:
+      required: false
+  - type: textarea
+    id: actual
+    attributes:
+      label: What you got
+      description: The output or the full error text.
+      render: text
+    validations:
+      required: true

@@ -1,0 +1,17 @@
+name: Question about the method or the dataset
+description: How something was measured, built or chosen.
+labels: ["question"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Related section or column
+      description: A section of the study notebook, or a column of the dataset.
+    validations:
+      required: false
