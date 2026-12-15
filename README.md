@@ -91,10 +91,10 @@ jupyter notebook notebooks/02_detection_study.ipynb
 
 Notes:
 
-- A full run takes about 15 minutes on a laptop. The slowest part is the repeated tuning in section 5.5.
+- A full run takes about 15 minutes on a recent laptop and about one hour on the free Colab machine. The slowest part is the repeated tuning in section 5.5, which alone takes about 40 minutes on Colab.
 - The notebook reads the dataset from the raw GitHub link. To work offline, point `DATA_URL` in section 2.3 to `data/pypi_malware_dataset.parquet`.
 - The first cell of section 2.3 stops if the file is not the snapshot the notebook was written for.
-- The notebook was last run with Python 3.13 and the versions in `requirements.txt`. It also handles older scikit-learn versions, where the penalty of logistic regression has a different name.
+- The numbers in this README and in the notebook's outputs come from Python 3.13 and the versions in `requirements.txt`. The notebook also runs on the older versions that Colab provides. There the gradient-boosted trees come out slightly different (test ROC-AUC 0.901 in place of 0.904), the other two models agree to the third decimal, and all three findings stay the same.
 
 ## The study in short
 
