@@ -74,3 +74,16 @@ A result below the band, or a failed floor claim, would mean that the detector d
 - Riley, R. D., et al. (2024). Evaluation of clinical prediction models (part 3): calculating the sample size required for an external validation study. BMJ. https://ora.ox.ac.uk/objects/uuid:f9e50af0-9290-42b1-97f3-fe430a911ac0/files/snz806186n
 - Hofman, J. M., et al. (2023). Pre-registration for predictive modeling. arXiv:2311.18807. https://arxiv.org/abs/2311.18807
 - Nosek, B. A., et al. (2018). The preregistration revolution. PNAS, 115(11). https://pmc.ncbi.nlm.nih.gov/articles/PMC5856500/
+
+## Scoring code
+
+`registration/december_check.py`, SHA-256 `d3bf8a7cc19019346a28326b3dee7b04b5aceb764576b9f561846e55f37b9fee`.
+
+## Clarifications added before the rebuild
+
+Added on 20 December 2026, together with the scoring code and before any December row was opened. They fix how three points above are read in the code. None of them changes a rule.
+
+- "One campaign" in the dominance rule means the largest bootstrap group in December: a named campaign or a set of exact metadata copies. This rule only adds a reported view and never changes the outcome.
+- If December is below the minimum size, no outcome is given and the floor claim is not judged either.
+- The completeness check uses the count of all new projects per day, because it compares December days with the median day of November.
+- The script also reports ROC-AUC with the new labels for the main test period and the late period. This is a description only. No change is claimed from it, and it decides nothing.
