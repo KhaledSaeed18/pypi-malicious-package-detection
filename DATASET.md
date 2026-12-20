@@ -78,7 +78,7 @@ Text columns are cut to a maximum length, given in brackets. List fields are joi
 | `label_sources` | Who contributed the report, for example `kam193` or `checkmarx`, joined with a vertical bar |
 | `campaign` | Name of the attack campaign, where the report gives one |
 | `pentest_wording` | True when the report text mentions a penetration test or dependency confusion |
-| `file_hash_confirmed` | True when a file hash in the report matches a file of the release (664 releases) |
+| `file_hash_confirmed` | True when a file hash in the report matches a file of the release (664 releases). A hash match only confirms a label. In this snapshot it adds no labels: every malicious release is covered by one of the two values of `label_rule` |
 
 ### Group flags
 

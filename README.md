@@ -30,7 +30,7 @@ A detector that sees only upload metadata was trained on 2023 and 2024 and teste
 |---|---|---|---|---|
 | Random split in place of a split by time | 0.985 | 0.904 | +0.082 (0.070 to 0.094) | The score is inflated |
 | Popular packages as the safe class | 0.944 | 0.904 | +0.040 (0.024 to 0.055) | The score is inflated |
-| Tuning with shuffled folds | 0.895 | 0.904 | -0.009 (-0.013 to -0.005) | The test score does not change, but the validation score promised 0.993 |
+| Tuning with shuffled folds | 0.895 | 0.904 | -0.009 (-0.013 to -0.005) | No meaningful change in the test score, but the validation score promised 0.993 |
 
 ![Difference in ROC-AUC between each shortcut and the careful design](figures/research_questions.png)
 
@@ -55,9 +55,13 @@ The three classifiers on the test period:
 
 ![ROC curves of the three models on the test period](figures/roc_curves.png)
 
+*How to read the dotted line.* The one rule gives only two scores: it flags every first release that is uploaded as a source archive only. That flags 6.4% of the ordinary test packages and catches about a quarter of the malicious ones. A logarithmic axis cannot show zero, so the line from zero to that single point is drawn flat. With a strict threshold the rule flags nothing below 6.4%, which is why the table shows 0% caught at 1% and 0.1% false alarms.
+
 In short: upload metadata gives a useful order for human review and is far from a gate. When a paper reports a near-perfect detector, the split and the choice of safe packages deserve a close look. They moved the score more than the choice of algorithm did here.
 
-All numbers come from the dataset snapshot of 13 December 2026 and are produced by `notebooks/02_detection_study.ipynb`.
+All numbers come from the dataset snapshot of 13 December 2026 (tag `v1.0`) and are produced by `notebooks/02_detection_study.ipynb`.
+
+Uploads of December 2026 were not in that snapshot. They are checked separately, by a rule registered before the data was added: [registration/december-2026-check.md](registration/december-2026-check.md).
 
 ## What is in the repository
 
@@ -70,10 +74,11 @@ All numbers come from the dataset snapshot of 13 December 2026 and are produced 
 | `data/build_info.json` | Build date, source versions, query size and row counts |
 | `DATASET.md` | Every column explained, plus the known limits of the data |
 | `figures/` | The two result figures shown above |
+| `registration/` | Checks registered in advance, before their data exists |
 | `requirements.txt` | Package versions the study was last run with |
 | `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` | How to take part and how to report a problem |
 
-The study notebook has seven parts: introduction, dataset, preprocessing, algorithms, evaluation and comparison, ethical considerations, and conclusions.
+The study notebook has seven parts and the references: introduction, dataset, preprocessing, algorithms, evaluation and comparison, ethical considerations, and conclusions.
 
 ## Run the study
 
@@ -92,7 +97,7 @@ jupyter notebook notebooks/02_detection_study.ipynb
 Notes:
 
 - A full run takes about 15 minutes on a recent laptop and about one hour on the free Colab machine. The slowest part is the repeated tuning in section 5.5, which alone takes about 40 minutes on Colab.
-- The notebook reads the dataset from the raw GitHub link. To work offline, point `DATA_URL` in section 2.3 to `data/pypi_malware_dataset.parquet`.
+- The notebook reads the dataset from the raw GitHub link, pinned to tag `v1.0`, so later versions of the data do not change its results. To work offline, point `DATA_URL` in section 2.3 to `data/pypi_malware_dataset.parquet` as it is at tag `v1.0`.
 - The first cell of section 2.3 stops if the file is not the snapshot the notebook was written for.
 - The numbers in this README and in the notebook's outputs come from Python 3.13 and the versions in `requirements.txt`. The notebook also runs on the older versions that Colab provides. There the gradient-boosted trees come out slightly different (test ROC-AUC 0.901 in place of 0.904), the other two models agree to the third decimal, and all three findings stay the same.
 
@@ -197,7 +202,8 @@ The study notebook discusses these in its sections 6 and 7.
 - **Metadata only.** The detector never sees the code. It misses two of three malicious packages at 1% false alarms.
 - **Easy to evade.** When the metadata fields of a caught package are filled in like those of a typical ordinary package, the detector no longer catches it.
 - **Time.** The two newest months score lower (0.830) while their labels are still incomplete, and the false alarm rate at a fixed threshold moves over time.
-- **Pilot runs.** Early runs with rough features used the test years before the design was fixed. The study states which results they informed.
+- **Pilot runs.** Five early runs with rough features used the test years before the design was fixed. The study states which results and which design choices they informed.
+- **One cut date.** The study trains on one period and tests on one later period, so the size of each shortcut is measured once.
 - **Scope.** One registry, one source of labels, first releases only. Attacks that arrive as an update of an existing project are not covered.
 
 ## Responsible use
