@@ -4,5 +4,7 @@ numpy==2.5.5
 scikit-learn==1.10.0
 matplotlib==3.11.2
 pyarrow==26.0.1
+# Only for the analysis step of registration/llm_probe.py.
+scipy==1.18.1
 # Optional, only to open the notebooks on your own machine.
 jupyter
