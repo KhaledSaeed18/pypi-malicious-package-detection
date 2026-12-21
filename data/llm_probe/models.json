@@ -1,0 +1,28 @@
+[
+ {
+  "key": "olmo2",
+  "tag": "olmo2:7b-1124-instruct-q4_K_M",
+  "digest": "4208d3b406db076e1569c97a2fb67cf9c86b845544c1a61ff218259daf9e3538",
+  "digest_ok": true,
+  "quantization": "Q4_K_M",
+  "parameter_size": "7.3B",
+  "chat_template_sha256": "803b5adc34487f9cabb9ca03316462d1c3089d516159eb2a00689e5a241834ce",
+  "template": "{{- range $i, $_ := .Messages }}\n{{- $last := eq (len (slice $.Messages $i)) 1 -}}\n<|{{ .Role }}|>\n{{ .Content }}{{ if not $last }}\n{{ end }}\n{{- if and (ne .Role \"assistant\") $last }}<|assistant|>\n{{ end }}\n{{- end }}",
+  "parameters": "",
+  "ollama_version": "0.40.25",
+  "recorded_utc": "2026-12-21T23:49:32.982151+00:00"
+ },
+ {
+  "key": "olmo3",
+  "tag": "olmo-3:7b-instruct-q4_K_M",
+  "digest": "ea72df8c85d75c6783ab0d00278803c53a634fc9d0fe38d3fd4ab6f35adbdbb2",
+  "digest_ok": true,
+  "quantization": "Q4_K_M",
+  "parameter_size": "7.3B",
+  "chat_template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+  "template": "{{ .Prompt }}",
+  "parameters": "temperature                    0.6\ntop_p                          0.95",
+  "ollama_version": "0.40.25",
+  "recorded_utc": "2026-12-21T23:49:32.998930+00:00"
+ }
+]

@@ -82,6 +82,8 @@ Text columns are cut to a maximum length, given in brackets. List fields are joi
 | `pentest_wording` | True when the report text mentions a penetration test or dependency confusion |
 | `file_hash_confirmed` | True when a file hash in the report matches a file of the release (664 releases). A hash match only confirms a label. In this snapshot it adds no labels: every malicious release is covered by one of the two values of `label_rule` |
 
+The counts in this section cover the whole file, which also holds a few rows uploaded from 1 to 13 December 2026, outside the study period. [DATASHEET.md](DATASHEET.md) counts only rows uploaded before 1 December 2026, so its numbers are slightly lower (for example 11,158 releases with `version_listed`).
+
 ### Group flags
 
 | Column | Meaning |

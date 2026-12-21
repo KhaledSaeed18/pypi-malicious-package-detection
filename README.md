@@ -63,6 +63,8 @@ All numbers come from the dataset snapshot of 13 December 2026 (tag `v1.0`) and 
 
 Uploads of December 2026 were not in that snapshot. They are checked separately, by a rule registered before the data was added: [registration/december-2026-check.md](registration/december-2026-check.md).
 
+A second registered check asked whether two small open language models, OLMo 3 7B Instruct and OLMo 2 7B Instruct, recognise reported malicious packages from their names alone ([registration/llm-probe.md](registration/llm-probe.md)). They did not. Across 3,056 calls, neither model gave a single correct report ID. OLMo 2 answered almost every name, including 400 made-up names, with placeholder IDs such as `MAL-2021-123`. OLMo 3 declined every time. None of the report IDs appears in the public training data of either model, so this null cannot separate forgetting from never having seen the reports. A repeat of 200 calls gave identical answers. The raw answers and counts are in `data/llm_probe/`.
+
 ## What is in the repository
 
 | Path | Content |
@@ -76,6 +78,7 @@ Uploads of December 2026 were not in that snapshot. They are checked separately,
 | `DATASHEET.md` | Datasheet for the dataset: motivation, collection, labels, privacy, intended uses and maintenance |
 | `figures/` | The two result figures shown above |
 | `registration/` | Checks registered in advance, before their data exists |
+| `data/llm_probe/` | Answers, repeat answers, training data counts, report dates and model versions of the language model check |
 | `requirements.txt` | Package versions the study was last run with |
 | `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` | How to take part and how to report a problem |
 
@@ -155,6 +158,8 @@ The flag columns tell the groups apart. A row belongs to one group, except for 1
 | Random ordinary releases | `in_random_sample` | 292,820 | 27,733 |
 | Popular projects, latest release only | `in_popular_set` | 4,994 | 4,994 |
 | Other releases of reported projects | `flagged_other_release` | 16,794 | 462 |
+
+These counts cover the whole file, which also holds a few rows uploaded from 1 to 13 December 2026, outside the study period. [DATASHEET.md](DATASHEET.md) counts only rows uploaded before 1 December 2026, so its numbers are slightly lower (for example 18,109 malicious releases).
 
 - **Malicious.** The report lists this version, or the report flags every version of the project.
 - **Random ordinary.** A random 4% of all PyPI projects that were never reported, with every release they uploaded from 1 January 2023 to 30 November 2026. The sample is chosen by a hash of the project name, so it is repeatable and does not depend on any feature.
