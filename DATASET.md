@@ -4,6 +4,8 @@ File: `data/pypi_malware_dataset.parquet`. One row is one release, which means o
 
 Snapshot: built on 13 December 2026. Label source: OpenSSF malicious-packages, commit `0cdbe5cf74763f3ccf2cfaa391be3fedc2cd083a`.
 
+How the data was collected, its known limits, privacy and intended uses are described in [DATASHEET.md](DATASHEET.md).
+
 ## How the dataset is built
 
 1. All reports in the folder `osv/malicious/pypi` of the OpenSSF repository are read. Each report names one package and either lists the bad versions or flags every version.

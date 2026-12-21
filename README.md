@@ -73,6 +73,7 @@ Uploads of December 2026 were not in that snapshot. They are checked separately,
 | `data/labels.parquet` | The 12,155 OpenSSF reports for PyPI that the labels come from |
 | `data/build_info.json` | Build date, source versions, query size and row counts |
 | `DATASET.md` | Every column explained, plus the known limits of the data |
+| `DATASHEET.md` | Datasheet for the dataset: motivation, collection, labels, privacy, intended uses and maintenance |
 | `figures/` | The two result figures shown above |
 | `registration/` | Checks registered in advance, before their data exists |
 | `requirements.txt` | Package versions the study was last run with |
@@ -166,7 +167,7 @@ The flag columns tell the groups apart. A row belongs to one group, except for 1
 
 ### Recommended use
 
-These points come from measurements on this dataset. Details are in [DATASET.md](DATASET.md).
+These points come from measurements on this dataset. Details are in [DATASET.md](DATASET.md). Before using the data, read [DATASHEET.md](DATASHEET.md) for how it was collected, what the labels mean and the uses it should not serve.
 
 1. **Compare first releases with first releases.** About two thirds of malicious releases are the first release of their project, against 8% of ordinary releases. If all releases are mixed, a model can score well just by counting earlier releases. Filter on `n_prior_releases == 0`.
 2. **Split by upload time, not at random.** A random split raised the score by 0.08 in our study. Train on older uploads and test on newer ones, using `release_time`.
