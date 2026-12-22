@@ -313,3 +313,7 @@ All in the project's one figure style.
 - OpenSSF. Malicious packages repository. https://github.com/ossf/malicious-packages
 - GitHub REST API, list commits. https://docs.github.com/en/rest/commits/commits
 - Nosek, B. A., et al. (2018). The preregistration revolution. PNAS, 115(11). https://pmc.ncbi.nlm.nih.gov/articles/PMC5856500/
+
+## Addendum, 23 December 2026
+
+Added after the analysis. It changes no rule, number or code. Section 8 says a negative result reads "these small open models do not remember these packages". With the result we got, section 4.5 governs instead: the report IDs are not in either training data index (K = 0), and the positive control did not pass. So the result reads "we found no evidence that these small open models recognise reported malicious packages by their names", which is weaker than "they do not remember them". The README and `notebooks/03_follow_up.ipynb` (section 5.4) use this reading.

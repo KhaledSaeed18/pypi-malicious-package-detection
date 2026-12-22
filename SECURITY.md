@@ -4,7 +4,7 @@ This repository holds a dataset and notebooks. It is not a service or a library,
 
 ## 1. Personal data in the dataset
 
-The dataset is built to contain no author names and no email addresses. If you find personal data in it, yours or someone else's, please report it privately:
+The dataset has no author name, maintainer name or email address columns, and email addresses inside free text are masked. A few free-text values in `v1.0` still contain a person's name, as the [datasheet](DATASHEET.md) explains. If you find personal data in it, yours or someone else's, please report it privately:
 
 1. Open the [Security tab](https://github.com/KhaledSaeed18/pypi-malicious-package-detection/security) of this repository.
 2. Choose "Report a vulnerability".

@@ -87,3 +87,12 @@ Added on 20 December 2026, together with the scoring code and before any Decembe
 - If December is below the minimum size, no outcome is given and the floor claim is not judged either.
 - The completeness check uses the count of all new projects per day, because it compares December days with the median day of November.
 - The script also reports ROC-AUC with the new labels for the main test period and the late period. This is a description only. No change is claimed from it, and it decides nothing.
+
+Added on 22 December 2026, still before any December row was opened. Neither point changes a rule, a number or the scoring code.
+
+- The reproduction step of section 2 (ROC-AUC 0.9038 for the boosted trees) is run with Python 3.13 and the pinned versions in `requirements.txt`. The older library versions that Google Colab provides by default give 0.901, so the script stops there by design. The tolerance is not loosened. The December check is run in the pinned environment only.
+- The monthly analyses behind sections 3 and 4 (the 23 past months, the late period without the campaign of 99 packages, and the label age adjustment) were run before this file was committed, but their code and outputs are not yet in this repository.
+
+Added on 23 December 2026, still before any December row was opened. It changes no rule, number or scoring code.
+
+- Section 3 says that most of the late period's gap is one campaign of 99 packages. The numbers in the same sentence give about half: the gap from 0.904 is 0.074, and removing the campaign closes 0.038 of it. "About half" is the accurate reading. The late period with and without the campaign is now reproduced in `notebooks/03_follow_up.ipynb`, section 5.2, check (f): 0.830 and 0.868.

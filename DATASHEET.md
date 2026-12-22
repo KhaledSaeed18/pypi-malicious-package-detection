@@ -143,7 +143,7 @@ Reason: a detector is trained on the past and used on the future. In the study, 
 **Are there any errors, sources of noise, or redundancies?**
 Yes.
 
-- **Label noise.** A small check read the public reports of 60 malicious packages drawn at random from the training years. 41 reports describe the malicious behaviour. 19 give no reason. Two readers then judged those 19 from the metadata, each alone. They agreed on 9 of 19 (Cohen's kappa 0.30), and only 3 looked clearly malicious to both. So for about a third of that sample, the label rests on trust in the reporter.
+- **Label noise.** A small check read the public reports of 60 malicious packages drawn at random from the training years. 41 reports describe the malicious behaviour. 19 give no reason. Two readers then judged those 19 from the metadata, each alone. They agreed on 9 of 19 (Cohen's kappa 0.30), and only 3 looked clearly malicious to both. So for about a third of that sample, the label rests on trust in the reporter. The check sheet and the two readers' judgments are not in this repository.
 - **Unreported malware.** Malware that nobody reported is in the ordinary class.
 - **Security tests.** The label source also reports packages uploaded for penetration tests and dependency confusion research. `pentest_wording` marks reports whose text says so. Share among malicious first releases: 0.4% in 2023, 30.7% in 2024, 30.3% in 2025 and 26.5% in 2026 (4.6% in the training years against 29.1% in the main test period). The campaign names `GENERIC-standard-pypi-install-pentest`, `GENERIC-simple-tests` and `GENERIC-questionable-pentest` name a kind of package, not one attack, and all their rows carry the security-test flag.
 - **The February 2023 mass upload.** February 2023 holds 6,297 of the 11,389 malicious first releases (55.3%). 5,263 of them share one summary text and one email domain, so they come from one attacker. The busiest day, 25 February 2023, alone holds 2,844. These rows are real uploads and are kept. Results should be shown with and without them.
@@ -170,7 +170,7 @@ Indirectly, in some cases. Author names, maintainer names and email addresses ar
 
 - package names are kept, and a package name can contain a personal name or point to its author through PyPI;
 - the domain of the author email is kept. 5,840 of the 7,178 email domains are used by a single project, so a rare domain can point to its owner;
-- host names are kept in `home_page_host` and `project_urls`. Personal hosting domains such as `<user>.github.io` hold an account name: 752 rows in `home_page_host` and 13,760 rows in `project_urls`;
+- host names are kept in `home_page_host` and `project_urls`. Personal hosting domains such as `<user>.github.io` hold an account name: 752 rows in `home_page_host` and 13,760 rows in `project_urls`. These counts use the host rule of the `v2.0` cleaning step, which covers `github.io`, `gitlab.io`, `bitbucket.io`, `codeberg.page`, `netlify.app`, `vercel.app`, `herokuapp.com`, `pages.dev`, `workers.dev`, `onrender.com` and `web.app`;
 - a few free-text values in `v1.0` still hold a name. Applying the cleaning rules of `v2.0` to the `v1.0` rows changes 1,617 summaries (39 of them malicious) and 44 licence texts.
 
 The dataset is therefore not anonymous. See [Collection process](#3-collection-process) for consent and [Maintenance](#7-maintenance) for removal requests.
@@ -189,8 +189,8 @@ The metadata was recorded by PyPI when each file was uploaded, from what the upl
 **What mechanisms or procedures were used to collect the data?**
 One build notebook, `notebooks/01_build_dataset.ipynb`:
 
-1. A sparse clone of the OpenSSF repository reads every report in `osv/malicious/pypi`. Withdrawn reports are dropped.
-2. The public list of the 5,000 most downloaded PyPI projects is downloaded. Reported projects are removed from it.
+1. A sparse clone of the OpenSSF repository reads every report in `osv/malicious/pypi` at the newest commit. The commit is saved as `label_source_version` in `data/build_info.json`. Withdrawn reports are dropped.
+2. The public list of the 5,000 most downloaded PyPI projects is downloaded. Reported projects are removed from it. The `v1.0` build saved only the link to this list, not its date or its rows, so the popular set of `v1.0` cannot be rebuilt exactly.
 3. One BigQuery query reads the table `bigquery-public-data.pypi.distribution_metadata` (one row per uploaded file, 27,117,739 rows on the build date). It keeps the first file of each release and counts the files. It returns every release of a reported project, the latest release of each popular project, and every release of the 4% sample inside the study period. The query read 191.8 GB.
 4. Each release is labelled with the two rules above. Version strings are compared in their standard form, so `1.0` and `1.0.0` match.
 5. Personal details left in free text are removed (see [Preprocessing](#4-preprocessing-cleaning-and-labelling)).
@@ -213,7 +213,7 @@ No formal review. The project uses only public data, contacts nobody, and does n
 Via third parties: PyPI's public metadata table and the public OpenSSF reports.
 
 **Were the individuals in question notified about the data collection?**
-No. Package authors publish this metadata openly on PyPI, and PyPI publishes the table for research under CC BY 4.0. Contacting tens of thousands of authors was not practical.
+No. Package authors publish this metadata openly on PyPI, and PyPI publishes the table under CC BY 4.0. PyPI's documentation (https://docs.pypi.org/api/bigquery/) says: "The tables and its pertaining data are licensed under the Creative Commons License", with a link to CC BY 4.0. Contacting tens of thousands of authors was not practical.
 
 **Did the individuals in question consent to the collection and use of their data?**
 Not individually. Uploading to PyPI makes the metadata public. We reduced what we take to what the study needs.
@@ -247,7 +247,7 @@ Package type, upload tool and the other file fields describe the first file of a
 ## 5. Uses
 
 **Has the dataset been used for any tasks already?**
-Yes, for the study in `notebooks/02_detection_study.ipynb`: a classifier on upload metadata, trained on 2023 and 2024 and tested on January 2025 to September 2026, and the measurement of three evaluation shortcuts. The best model reached ROC-AUC 0.904 and caught 33% of malicious first releases at 1% false alarms. The [README](README.md) summarises the results. The `registration/` folder holds checks that were fixed in writing before their data existed.
+Yes, for the study in `notebooks/02_detection_study.ipynb`: a classifier on upload metadata, trained on 2023 and 2024 and tested on January 2025 to September 2026, and the measurement of three evaluation shortcuts. The best model reached ROC-AUC 0.904 and caught 33% of malicious first releases at 1% false alarms, with the threshold set on the test period. `notebooks/03_follow_up.ipynb` uses the same data for exploratory checks of that study and for a check of two language models. The [README](README.md) summarises the results. The `registration/` folder holds checks that were fixed in writing before their data existed.
 
 **Is there a repository that links to any or all papers or systems that use the dataset?**
 This repository. Work that uses the dataset is welcome as an issue, and will be listed here.
@@ -299,16 +299,16 @@ There is no DOI yet. A Zenodo record with a DOI is planned for a later version, 
 `v1.0` has been public since December 2026. `v2.0` follows after its rebuild (see [Maintenance](#7-maintenance)).
 
 **Under what licence is the dataset distributed?**
-The data files in `data/` are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see [data/LICENSE.md](data/LICENSE.md)). The code is under the MIT licence ([LICENSE](LICENSE)). There are no fees. Please credit this repository and the sources below.
+The dataset file `data/pypi_malware_dataset.parquet` is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), except its report columns (`report_id`, `report_published`, `campaign`, `pentest_wording`, `label_sources`), which come from the OpenSSF reports and stay under the Apache License 2.0. `data/labels.parquet` is under the Apache License 2.0 for the same reason. The other data files are under CC BY 4.0. The full list is in [data/LICENSE.md](data/LICENSE.md). The code is under the MIT licence ([LICENSE](LICENSE)). There are no fees. Please credit this repository and the sources below.
 
 **Have any third parties imposed restrictions on the data?**
 The data is derived from three sources, each with its own terms:
 
 | Part | Source | Licence |
 |---|---|---|
-| Upload metadata | PyPI, BigQuery table `bigquery-public-data.pypi.distribution_metadata` ([PyPI documentation](https://docs.pypi.org/api/bigquery/)) | CC BY 4.0 |
+| Upload metadata | PyPI, BigQuery table `bigquery-public-data.pypi.distribution_metadata` ([PyPI documentation](https://docs.pypi.org/api/bigquery/)) | CC BY 4.0, as stated in that documentation |
 | Labels | [OpenSSF malicious-packages](https://github.com/ossf/malicious-packages), folder `osv/malicious/pypi` | Apache-2.0 |
-| Popular project list | [top-pypi-packages](https://hugovk.github.io/top-pypi-packages/) | See the source |
+| Popular project list | [top-pypi-packages](https://hugovk.github.io/top-pypi-packages/) | No licence stated in the source. Only the project names are used, to select rows |
 
 `data/labels.parquet` holds facts taken from the OpenSSF reports, which are under the Apache License 2.0.
 
@@ -330,7 +330,7 @@ The maintainers of this repository (GitHub account [KhaledSaeed18](https://githu
 - A label that comes from a wrong report: the [OpenSSF malicious-packages](https://github.com/ossf/malicious-packages) project, which is the place for a correction. The label follows the source in the next build.
 
 **Is there an erratum?**
-No separate erratum file. Known problems of `v1.0` are listed in this datasheet: the personal names left in free text, and the fields measured on the build date. Corrections are recorded in the commit history and in the notes of each tagged version.
+No separate erratum file. Known problems of `v1.0` are listed in this datasheet: the personal names left in free text, and the fields measured on the build date. Corrections are recorded in the commit history and in the notes of each tagged version. Changes to the study notebook after `v1.0` are listed in the README under "Changes after v1.0".
 
 **Will the dataset be updated?**
 Yes. A rebuild (`v2.0`) is planned on or after 8 January 2027, so that the uploads of December 2026 have had at least a week to be reported. It runs the build notebook again with these changes:
@@ -347,10 +347,10 @@ Users learn about updates from the tags and release notes of this repository, an
 No fixed limit. Values reported as personal data are removed in the next build, and that build becomes the current version. Older tags remain in the git history. A personal value found in an older tag can be removed from the files of the current version, but not from the history of copies that others have already made.
 
 **Will older versions continue to be supported?**
-`v1.0` stays available under its tag and is not changed. The study notebook loads `v1.0` on purpose, so its published numbers can always be reproduced. New work should use the newest version, unless it needs to reproduce an older result.
+`v1.0` stays available under its tag and is not changed. The study notebook on `main` and at tag `v1.0.1` loads the data of `v1.0` on purpose, so its published numbers can always be reproduced. The copy of the notebook at tag `v1.0` loads the data from `main` and will stop at its first check once `v2.0` replaces the file (see the README, "Changes after v1.0"). New work should use the newest version, unless it needs to reproduce an older result.
 
 **If others want to extend or contribute to the dataset, is there a way to do so?**
 Yes. [CONTRIBUTING.md](CONTRIBUTING.md) explains what fits and how to propose it. Changes to the data go through the build notebook, so that every version can be rebuilt from the public sources. Contributions are reviewed by the maintainers before they are merged.
 
 **Any other comments?**
-To rebuild the dataset yourself, open the build notebook in Google Colab, set `PROJECT_ID` to your own Google Cloud project and run all cells. One build reads about 192 GB from BigQuery, inside the free allowance of 1 TB a month.
+To rebuild the dataset yourself, open the build notebook in Google Colab, set `PROJECT_ID` to your own Google Cloud project and run all cells. One build reads about 192 GB from BigQuery, inside the free allowance of 1 TB a month. To read the same reports as `v1.0`, check out OpenSSF commit `0cdbe5cf74763f3ccf2cfaa391be3fedc2cd083a` after the clone, as the README explains under "Rebuilding the dataset". The `v2.0` build notebook has a setting for this (`OSSF_REF`), and it also saves the date and rows of the popular list.

@@ -50,4 +50,4 @@ Everyone taking part is expected to follow the [code of conduct](CODE_OF_CONDUCT
 
 ## Licence
 
-By contributing you agree that your contribution is released under the licences of this repository: MIT for code, CC BY 4.0 for data.
+By contributing you agree that your contribution is released under the licences of this repository: MIT for code, and for data the licence of the file you change, as listed in [data/LICENSE.md](data/LICENSE.md) (CC BY 4.0, or Apache-2.0 for content taken from the OpenSSF reports).
