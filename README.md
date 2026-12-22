@@ -305,12 +305,14 @@ Tag `v1.0.1` marks this corrected state. Use `v1.0` for the data and `v1.0.1` fo
 
 ## How to cite
 
+Authors: [@KhaledSaeed18](https://github.com/KhaledSaeed18) and [@jadsaidd](https://github.com/jadsaidd).
+
 If you use the dataset or the code, please credit this repository and the two data sources above.
 
 ```bibtex
 @misc{pypi_malicious_package_detection,
   title        = {Detecting malicious PyPI packages from upload metadata: dataset and evaluation study},
-  author       = {KhaledSaeed18},
+  author       = {KhaledSaeed18 and jadsaidd},
   year         = {2026},
   howpublished = {\url{https://github.com/KhaledSaeed18/pypi-malicious-package-detection}},
   note         = {Dataset snapshot of 13 December 2026}

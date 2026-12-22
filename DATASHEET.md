@@ -22,7 +22,7 @@ A second version (`v2.0`) is planned. What changes is listed under [Maintenance]
 To study the detection of malicious packages on the Python Package Index (PyPI) from the metadata of an upload alone, before anyone reads the code. A second aim was to measure how much common evaluation shortcuts raise a detector's score: a random split in place of a split by time, popular packages as the safe class, and tuning with shuffled folds. To measure the second shortcut, the safe class had to be a random sample of ordinary uploads from the same period, not a list of famous packages. The dataset holds both, so the two choices can be compared.
 
 **Who created the dataset, and on behalf of which entity?**
-The maintainers of this repository, under the GitHub account [KhaledSaeed18](https://github.com/KhaledSaeed18). It was not made on behalf of a company or another organisation. Author names will be added in a later version.
+The maintainers of this repository, under the GitHub accounts [KhaledSaeed18](https://github.com/KhaledSaeed18) and [jadsaidd](https://github.com/jadsaidd). It was not made on behalf of a company or another organisation. Author names will be added in a later version.
 
 **Who funded the creation of the dataset?**
 Nobody. There was no grant. The BigQuery query ran inside the free monthly allowance of Google Cloud.
@@ -321,7 +321,7 @@ No.
 ## 7. Maintenance
 
 **Who will support, host and maintain the dataset?**
-The maintainers of this repository (GitHub account [KhaledSaeed18](https://github.com/KhaledSaeed18)). GitHub hosts it.
+The maintainers of this repository (GitHub accounts [KhaledSaeed18](https://github.com/KhaledSaeed18) and [jadsaidd](https://github.com/jadsaidd)). GitHub hosts it.
 
 **How can the maintainers be contacted?**
 
